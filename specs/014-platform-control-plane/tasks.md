@@ -33,4 +33,4 @@ Order is execution order. T-01 is blocked until 015 T-02 is green. S3 is blocked
 - [x] T-09 builder | in: everything above | out: `specs/014-platform-control-plane/verify/*.md` | done: one note per gate with the command and observed output; G-scope includes the zero-row capture proof | OOB: no claim without captured output |
 
 - [ ] T-10 chief + qa | in: verify notes, `spec.md`, `plan.md` | out: `specs/014-platform-control-plane/QA.md` | done: every FR and SC has evidence or an explicit gap; P1 scenarios pass on a clean data dir and a packaged desktop | OOB: no ship claim while a gate is red |
-  **Blocked 2027-01-02:** its second done-criterion is P1 scenarios on a packaged desktop, and no packaged Electron build exists here. Every gate it can be checked against was re-run green on `9c1a377` (build, targeted suites, both PG assertions, desktop `tsc --noEmit`), so the only open half is the packaged run.
+  **Blocked 2027-01-02:** its second done-criterion is P1 scenarios on a packaged desktop, and no packaged Electron build exists here.

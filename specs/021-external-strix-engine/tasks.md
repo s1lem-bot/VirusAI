@@ -27,6 +27,7 @@
 - [ ] T012 Add the relay from the Docker bridge network to the 003 proxy; review under 017 SSRF rules.
   **Blocked 2027-01-02:** the relay needs a running Docker bridge network and the Strix container on it, so it needs the same Docker host as the rest of the group.
 - [ ] T013 Prove that all scan traffic appears in traffic.db and that a direct request is blocked.
+  **Blocked 2027-01-02:** proving the traffic lands in `traffic.db` and that a direct request is refused needs the container running behind the relay, so it waits on the same Docker host as T010-T012.
 - [ ] T014 If proof fails, remove `proxied` from shipped options and record the limitation in verify/G-scope.md.
   **Blocked 2027-01-02:** it is the fallback for T010-T013, so it waits on the same Docker host.
 
