@@ -1,8 +1,8 @@
 # Tasks: Phase 007 — Disposable Identities Engine
 
 **Feature Branch**: `007-disposable-identities`
-**Status**: Ready for Implementation
-**Status corrected 2027-01-02:** that line stopped matching the list it sits on. All 13 lines below are ticked, and this spec has no `verify/` directory, so the ticks are the list's own record and no gate document stands behind them. What 007 lacks to be called done is a gate record, not ticked lines.
+**Status**: implemented
+**Status corrected 2027-01-02:** this line said "Ready for Implementation". All 13 lines below are ticked, and this spec has no `verify/` directory, so the ticks are the list's own record and no gate document stands behind them. What 007 lacks to be called done is a gate record, not ticked lines.
 **Target Engine**: Native Go (`virusai.exe`)
 **Specs**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
 **Constraint**: Keep slices small and atomic for high-speed / flash models. Each task MUST pass its own tests before moving to the next.

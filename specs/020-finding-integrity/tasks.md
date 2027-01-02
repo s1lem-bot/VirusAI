@@ -1,6 +1,7 @@
 ﻿# Tasks: Finding Integrity and Export
 
-**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: ready, not started
+**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: implemented
+**Status corrected 2027-01-02:** this line said "ready, not started". All 25 lines below are ticked and `verify/` holds the gate documents.
 
 ## Phase 1: Data and CVSS
 
