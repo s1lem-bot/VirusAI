@@ -512,7 +512,7 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 		Provider:        w.prov,
 		SystemPrompt:    system,
 		DynamicBoundary: boundary,
-		Tools:           withWebFetch(ctx, tools, w.proxyAddr, w.proxyCACert),
+		Tools:           withWebSearch(ctx, withWebFetch(ctx, tools, w.proxyAddr, w.proxyCACert), w.proxyAddr, w.proxyCACert, WebSearchConfigFromEnv()), // web_search rides the same proxy, target gate and egress governor as WebFetch
 		DeferredTools:   def.Deferred,
 		UnlockSet:       def.Unlock,
 		PermissionMode:  permission.ModeBypass,
