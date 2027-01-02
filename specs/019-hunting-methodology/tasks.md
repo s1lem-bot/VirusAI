@@ -1,6 +1,7 @@
 ﻿# Tasks: Hunting Methodology
 
-**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: ready, not started
+**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: implemented, two lines open
+**Status corrected 2027-01-02:** this line said "ready, not started". 25 of the 27 lines are ticked. The two that are not are T021 and T022, and each of those lines carries its own account of what remains. T022's note records that three of its four tests exist under other names and that the fourth depends on T021.
 
 ## Phase 1: Data and modes
 

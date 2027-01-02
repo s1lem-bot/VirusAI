@@ -1,6 +1,7 @@
 # Tasks: Agent Squad Runtime
 
-**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: ready, not started
+**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: implemented, G-ship blocked
+**Status corrected 2027-01-02:** this line said "ready, not started". All 31 task lines are now ticked and `verify/` holds the six gate documents plus `G-critic.md`. `verify/G-ship.md` records `status: blocked`, and that is the accurate part of the old line: the runtime is built and gated at unit level, and nothing here claims a shipped run.
 
 ## Phase 1: Setup and data
 

@@ -1,6 +1,7 @@
 ﻿# Tasks: Strix Skill Pack
 
-**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: ready, not started
+**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: implemented
+**Status corrected 2027-01-02:** this line said "ready, not started". All 18 lines below are ticked and `verify/` holds the gate documents.
 
 ## Phase 1: Inventory and rules
 

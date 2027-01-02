@@ -1,6 +1,7 @@
 ﻿# Tasks: Headless Runs and CI
 
-**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: ready, not started
+**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: built, CI wiring blocked
+**Status corrected 2027-01-02:** this line said "ready, not started". 13 of the 15 lines are ticked and `internal/headless/` holds the scope, runner, preflight, output and artifact code with its tests. T011 and T012 are the two that are not built, and they are blocked on a token scope rather than on work: pushing `.github/workflows/virusai-scan.yml` needs the `workflow` scope, and this account has `public_repo`. `verify/G-ship.md` records `status: not run`.
 
 ## Phase 1: Scope and runner (US1, US3)
 

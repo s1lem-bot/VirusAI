@@ -6,7 +6,8 @@ owner: chief
 
 created: 2026-11-19
 
-status: in progress (T-01..T-07 done 2026-11-28; T-08 QA recorded)
+status: implemented
+status_note: "2027-01-02: this field said in progress while all 8 task lines were ticked, T-08 among them, and QA.md sits beside this file."
 
 ---
 

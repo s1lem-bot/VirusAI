@@ -6,8 +6,8 @@ owner: chief
 
 created: 2026-11-19
 
-status: pending
-
+status: implemented
+status_note: "2027-01-02: this field said pending while all 7 task lines were ticked. verify/G-ship.md reads: GREEN at tool/DB layer; live engine run out of this gate."
 ---
 
 One line per task. Fields: owner | input files | exact output path | done-criteria | out-of-bounds.

@@ -4,7 +4,8 @@
 owner: planner
 created: 2026-11-17
 updated: 2026-11-17
-status: draft
+status: implemented
+status_note: "2027-01-02: this field said draft while all 10 task lines were ticked. verify/QA.md records verdict: ship, dated in that file."
 ---
 
 Spec: [spec.md](spec.md) | Plan: [plan.md](plan.md). One line per task. Execution order is by

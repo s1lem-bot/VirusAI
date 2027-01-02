@@ -1,6 +1,7 @@
 ﻿# Tasks: External Strix Engine
 
-**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: ready, not started
+**Input**: `spec.md`, `plan.md` | **Created**: 2026-11-22 | **Status**: built, six lines blocked
+**Status corrected 2027-01-02:** this line said "ready, not started". 26 of the 32 lines are ticked. The six that are not are blocked on things this machine does not have: T010 and T011-T014 need a Docker host to run the Strix container and prove its traffic goes through the proxy, and T029 needs a different-provider verdict from the owner's operator.
 
 ## Phase 1: Preflight (US1)
 
