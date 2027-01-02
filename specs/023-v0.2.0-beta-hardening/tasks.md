@@ -9,15 +9,18 @@
 - [ ] **T001** Create `release/0.2.0-beta` from `release/0.1.0-beta`; record the baseline gates
   (G-build, G-run, G-auth, G-scope) in `checklist.md`.
   Files: branch only. Acceptance: four gate lines with command output paths.
+  **Blocked 2027-01-02:** it creates a `release/0.2.0-beta` branch and records four gate runs on it. That is a release step on the owner's repository, not a change this lane opens as a PR, so it waits for him.
 - [ ] **T002** Write the reproduction fixtures for the 20 issues as one script per platform
   (`scripts/qa/win-0.1.0.ps1`, `scripts/qa/linux-0.1.0.sh`), so each fix has a before/after.
   Acceptance: fixtures reproduce at least issues 1, 2, 4, 5, 10 on 0.1.0-beta.1.
   **Scripts written (2027-01-02); the acceptance run has not happened, so the line stays open.** Both files exist and cover the five issues the acceptance names, one function each, with the same contract on both platforms: `REPRODUCED` when the bug is there, `FIXED` when it is not, `SKIP` when the input that check needs was not supplied, and an exit code that is non-zero the moment anything comes back `FIXED` (so a fixture cannot quietly describe a build that no longer matches). Nothing is destructive: neither script stops a process it did not start, and both write only inside their own portable directory. The checks match what the build does, which the first version got wrong in three places (review on #279): issue 1 talks to the **proxy** port (`--proxy`, 8791 by default) rather than the engine's 8790, because on 0.1.0-beta.1 the engine and the proxy are two ports and a request through the engine port never reaches the gate; issue 5 reads the **served web bundle** for the hardcoded `powershell` default instead of asking `/api/pty/profiles`, which correctly answers `shell` on linux and would have made a broken build read `FIXED`; and issue 10 keeps the **first instance running** before it starts the second, because a single process has no conflict to find. What has actually been run: the Linux script against a stand-in engine that answers 403 to a proxied request and 404 to `/api/proxy/repeater` - issues 1 and 2 read `REPRODUCED` with those codes, issue 5 reads `SKIP` because that stand-in serves no web assets, and with no engine at all every check reads `SKIP` instead of a false verdict. What has not: the Windows script (no PowerShell on this box), and issues 4, 5 and 10 on either platform, because they need a real 0.1.0-beta.1 portable binary to run against. The acceptance therefore needs the 0.1.0-beta.1 artifacts and a Windows machine, which is the same gate T052 and T074 wait on.
+  **Blocked 2027-01-02:** both fixture scripts are in the tree (`scripts/qa/win-0.1.0.ps1`, `scripts/qa/linux-0.1.0.sh`); what is missing is the `0.1.0-beta.1` build they are meant to reproduce against, and no such artifact is here.
 - [ ] **T003** Spike: confirm Electron/Chromium sends `Proxy-Authorization` for a proxy URL carrying
   `virusai-pace:<taskID>@127.0.0.1:8791`. Files: throwaway harness under `D:\Temp\opencode\`.
   Acceptance: recorded request headers from the proxy, or a written decision to use the fallback
   (per-task loopback listener). Blocks T013.
   **Open, and its measurement is recorded outside the tree (2027-01-01).** The spike was run - Chrome 159, six proxy-rule shapes with controls - and the answer was neither the marked URL nor the fallback listener: a rule carrying userinfo reaches the proxy zero times and the session blocks every request, while a `407` challenge does work. The harness output lives in the body of draft PR #42, which is not part of this tree, so this line cannot point at it and stays open rather than claiming it. What the measurement decided is visible here: `traffic/attribution.go` (`EnableAttributionChallenge`) and `desktop/src/main/proxy-auth.ts` (the answer).
+  **Blocked 2027-01-02:** the spike needs Electron/Chromium on the Windows box the line names (`D:\Temp\opencode\`), and there is no such box here.
 
 ## M1 - P1: proxy and Repeater
 
@@ -82,6 +85,7 @@
   **Already on main before this list was written (corrected 2027-01-02).** Both halves are built: the default root is `<engine dir>/workspace`, and the engine dir defaults to `config.DataDir()` (the `--data` flag in `cmd/virusai/main.go:73`), resolved by `workspaceRootFor` (`server/workspace_root.go:workspaceRootFor:82`); and the file API hides the engine's own entries - `isHiddenWorkspaceEntry` (`server/workspace.go:isHiddenWorkspaceEntry:363`) refuses `pg`, `traffic`, `bridge.json`, `pg_ctl.log`, `userdata`, `keys` and every `*.key`, while `wsRefuseInternal` (`server/workspace.go:wsRefuseInternal:84`) refuses a direct read of the same names rather than only hiding them from a listing. A project root still wins over the default (`server/workspace_root_test.go:TestWorkspaceRootFallbackNoDB:135` covers the engine case). What the acceptance still asks for and main does not prove is the end-to-end one - an extracted bundle in an empty folder showing no engine internals - and that is T033's line, not this one.
 - [ ] **T033** [P] Extraction e2e: Engine Bundle in an empty folder creates no `*.key`/`data/` beside the
   exe. Depends: T030. Acceptance: directory listing before/after attached to `checklist.md`.
+  **Blocked 2027-01-02:** it needs a built Engine Bundle to extract, and no bundle artifact is in the tree.
 
 ## M3 - P2: run reliability
 
@@ -97,6 +101,7 @@
   a clean install; page numbers match the measured install.
   **Named stages added (2027-01-02); the acceptance run has not happened, so the line stays open.** `customInstall` (`desktop/build/installer.nsh`) now prints four named stages and turns the details pane on with `SetDetailsPrint both`, so the stage text is on screen while the install runs rather than only in a pane a user has to open. What that does not cover: electron-builder extracts the payload before this macro and prints its own per-file progress for that phase, so these are the stages the installer owns afterwards, and the landing half (a stated size and duration) lives in the landing repository (see the note below). **Not compiled here** - there is no `makensis` on this box - so the change is checked by NSIS semantics (`DetailPrint` and `SetDetailsPrint` are legal in the section electron-builder inserts the macro into), not by a build; the clean-install run that would close the acceptance is T052's.
   **Half of this is out of scope for this repository (2027-01-02, from the #271 review).** `WebLandingPage/` is its own repository, `abdelrhmansilem/Web-Landing-page-VirusAi`, and is not in this tree - so the "landing page states size and duration" half is tracked there, the same way T060-T063 are. What stays here is the other half: named stages in the NSIS include under `desktop/build/`, and the acceptance that the stage text is visible during a clean install.
+  **Blocked 2027-01-02:** the NSIS stage text can only be seen during a compiled installer run, and no installer is built here.
 - [x] **T043** [P] Security Browser: hide from sidebar or badge "Coming soon" and align page copy.
   Files: `web/` sidebar + page. Acceptance: not presented as a shipped feature.
   **Built (2027-01-02) as the badge, not the hiding.** The page already told the truth - `BROWSER_PANE_DISABLED` is on and the panel says the browser is planned for v0.3.0 - but the sidebar entry read `Browser` with nothing beside it, so the nav was the one place that presented it as shipped. The entry now carries a badge (`web/src/navigation/sidebar/sidebar-items.ts`, the `browser` item), and the badge renders a label rather than the id: `NavBadge` gained `coming-soon` and `NavItemBadge` maps every id to its words, so the nav shows "Coming soon" instead of "coming-soon" (`web/src/app/(main)/_components/sidebar/nav-main.tsx`, `BADGE_LABELS`). Verified in a real render: the sidebar row reads `Browser [Coming soon]` and the page behind it still says the browser is planned for v0.3.0 - the screenshot went to the operator. `npx tsc --noEmit` is clean and `npx biome check` passes on both changed files.
@@ -113,11 +118,14 @@
 - [ ] **T050** Standalone archive replaces the self-extracting portable target; portable mode writes
   `userdata`/`data`/`keys` beside the exe. Files: `desktop/package.json`, `desktop/src/main/index.ts`.
   Depends: T030. Acceptance: no `%LOCALAPPDATA%\Temp` extraction; read-only folder falls back with a warning.
+  **Blocked 2027-01-02:** proving there is no `%LOCALAPPDATA%\Temp` extraction needs a packaged run, and no packaged build exists here.
 - [ ] **T051** [P] Signing: electron-builder `signtoolOptions`, sign `virusai.exe` before packaging, CI
   verification step that requires `Valid`. Files: `desktop/package.json`, `.github/workflows/`.
   Acceptance: dry run with a test certificate produces `Valid`; missing cert fails unless explicitly allowed.
+  **Blocked 2027-01-02:** the `Valid` dry run needs a code-signing certificate, which is O-01.
 - [ ] **T052** [P] Clean-VM packaged tests: installer, standalone, signature state, `SHA256SUMS`.
   Depends: T050. Acceptance: results in `checklist.md`.
+  **Blocked 2027-01-02:** it needs a clean VM and a packaged build, and this box has neither.
 - [x] **T053** [P] Publish repo: `desktop/package.json` `publish.repo` and every landing link point at
   the product repo (or the current one is documented as pending rename). Acceptance: `grep` shows one
   repo name per artifact. **Already on main before this list was written (corrected 2027-01-02).** `desktop/package.json:34` sets `"repo": "Web-Landing-page-VirusAi"` and `docs/release/PUBLISH-TARGET.md` records the target; the landing links themselves live in that repository, which is out of scope here (T060-T063).
@@ -133,17 +141,24 @@
   Depends: T060-T062. Acceptance: one evidence block. **Out of scope for this repository (2027-01-02, the operator's call):** the landing page is its own repository, `abdelrhmansilem/Web-Landing-page-VirusAi` (`specs/v0.2.0-beta/Plan_Implementation-V0.2.0-beta.md:233`), and `WebLandingPage/` is not in this tree - so this line is tracked there, not here, and no PR for it comes from this repo.
 - [ ] **T070** `scripts/bump-version.ps1 0.2.0-beta.1`; apply to desktop/web packages, engine ldflags,
   changelog, docs, landing links. Acceptance: no `0.1.0-beta.1` remains in shipped surfaces.
+  **Blocked 2027-01-02:** `scripts/bump-version.ps1` is not in the tree, this box has no PowerShell to run one, and the bump itself is a release step the owner runs.
 - [x] **T071** [P] `CHANGELOG.md` and release notes: 20 issues, what changed, what is still open
   (signing certificate, ARM64/macOS). Acceptance: notes reviewed against `Testing.md`. **Already on main before this list was written (corrected 2027-01-02).** `CHANGELOG.md:8` carries the `[0.2.0-beta.1] — unreleased` section with its "Still open in this beta" block; what remains is release-time copy for the 20 issues, which belongs to the release itself.
 - [ ] **T072** [P] Build artifacts, write `SHA256SUMS`, attach every artifact, link the checksum file.
   Depends: T050, T051, T070. Acceptance: download each artifact and verify the hash.
+  **Blocked 2027-01-02:** it builds and attaches the release artifacts, which is the release step itself and needs the packaged build.
 - [ ] **T073** Full gate run: G-build, G-run, G-auth, G-scope, G-ship; complete `checklist.md`.
   Depends: all. Acceptance: SC-001..SC-010 each with evidence.
+  **Blocked 2027-01-02:** it runs every gate above, and those need the packaged build.
 - [ ] **T074** [P] Defender/SmartScreen runbook: test on a Defender-enabled machine, submit to Microsoft
   and AV vendors, publish user steps. Acceptance: detection names or "clean" recorded.
+  **Blocked 2027-01-02:** it needs a Defender-enabled Windows machine, which is O-03.
 
 ## Owner actions (not agent tasks)
 
 - [ ] **O-01** Purchase/install the code-signing certificate (blocks FR-004, SC-009).
+  **Owner action, recorded 2027-01-02:** a certificate is a purchase, so it is his to make and not something this lane can start.
 - [ ] **O-02** Rename the GitHub repository to a product name (unblocks FR-015 fully).
+  **Owner action, recorded 2027-01-02:** renaming the repository is done on his GitHub account, not from here.
 - [ ] **O-03** Provide a Defender-enabled Windows machine for T074.
+  **Owner action, recorded 2027-01-02:** the machine is his to provide; nothing here can stand in for it.
