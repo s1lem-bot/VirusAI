@@ -55,7 +55,10 @@ func WebSearchConfigFromEnv() WebSearchConfig {
 //
 //	{"results":[{"title":"...","url":"...","snippet":"..."}]}
 type webSearchResponse struct {
-	Results []struct {
+	// Results is a pointer so an absent key is distinguishable from an empty
+	// list: {"error":"rate limited"} parses cleanly but has no results key, and
+	// it must be refused rather than reported as "No results."
+	Results *[]struct {
 		Title   string `json:"title"`
 		URL     string `json:"url"`
 		Snippet string `json:"snippet"`
@@ -182,13 +185,17 @@ func runWebSearch(ctx context.Context, cfg WebSearchConfig, client *http.Client,
 		if err := json.Unmarshal(body, &parsed); err != nil {
 			return actool.Errorf(`web_search: the endpoint did not answer with {"results":[{"title","url","snippet"}]}`), nil
 		}
-		if len(parsed.Results) == 0 {
+		if parsed.Results == nil {
+			return actool.Errorf(`web_search: the endpoint did not answer with {"results":[{"title","url","snippet"}]}`), nil
+		}
+		results := *parsed.Results
+		if len(results) == 0 {
 			return actool.Text("No results."), nil
 		}
 		var b strings.Builder
-		for i, r := range parsed.Results {
+		for i, r := range results {
 			if i == webSearchMaxResults {
-				fmt.Fprintf(&b, "\n(%d more results not shown)\n", len(parsed.Results)-webSearchMaxResults)
+				fmt.Fprintf(&b, "\n(%d more results not shown)\n", len(results)-webSearchMaxResults)
 				break
 			}
 			fmt.Fprintf(&b, "%d. %s\n   %s\n", i+1, strings.TrimSpace(r.Title), strings.TrimSpace(r.URL))

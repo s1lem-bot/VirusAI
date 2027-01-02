@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/abdelrhmansilem/virusai/db"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/permission"
+	"github.com/abdelrhmansilem/virusai/db"
 
 	"github.com/Autumn-27/norma/agentcore"
 	actool "github.com/Autumn-27/norma/tool"
@@ -181,5 +181,41 @@ func TestWebSearchAudited(t *testing.T) {
 	}
 	if found != 1 {
 		t.Fatalf("activity rows naming web_search = %d, want exactly 1; rows: %+v", found, rows)
+	}
+}
+
+// A valid JSON body with no results key is not an empty result set. This is the
+// case a rate-limit or error envelope hits, and reporting it as "No results."
+// would tell the model the search ran and found nothing.
+func TestWebSearchRefusesMissingResultsKey(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"error":"rate limited"}`))
+	}))
+	defer srv.Close()
+
+	tool := webSearchTool(WebSearchConfig{Endpoint: srv.URL}, srv.Client())
+	res, err := tool.Call(context.Background(), json.RawMessage(`{"query":"acme"}`), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !res.IsError || !strings.Contains(res.Flatten(), "did not answer with") {
+		t.Fatalf("a body with no results key must be refused, got %q", res.Flatten())
+	}
+}
+
+// An empty list is the one shape that means "nothing found".
+func TestWebSearchEmptyResults(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"results":[]}`))
+	}))
+	defer srv.Close()
+
+	tool := webSearchTool(WebSearchConfig{Endpoint: srv.URL}, srv.Client())
+	res, err := tool.Call(context.Background(), json.RawMessage(`{"query":"acme"}`), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.IsError || !strings.Contains(res.Flatten(), "No results.") {
+		t.Fatalf("an empty list must read as no results, got %q", res.Flatten())
 	}
 }
